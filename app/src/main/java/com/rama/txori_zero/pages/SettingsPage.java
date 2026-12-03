@@ -27,6 +27,7 @@ import com.rama.txori_zero.widgets.WdCheckbox;
 import com.rama.txori_zero.widgets.WdNavbar;
 import com.rama.txori_zero.widgets.WdRadio;
 import com.rama.txori_zero.widgets.WdRadioGroup;
+import com.rama.txori_zero.widgets.WdTextbox;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -76,11 +77,6 @@ public class SettingsPage implements Page {
     public void destroy() {
     }
 
-    /** Persists what is still being typed. Called when leaving the page or the app. */
-    public void flush() {
-        saveZoom();
-    }
-
     private void bindFlag(int id, final String key) {
         WdCheckbox box = (WdCheckbox) root.findViewById(id);
         box.setChecked(prefs.getFlag(key));
@@ -98,36 +94,20 @@ public class SettingsPage implements Page {
             else host.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         });
 
-        final EditText zoom = (EditText) root.findViewById(R.id.zoom);
+        final WdTextbox zoom = root.findViewById(R.id.zoom);
         zoom.setText(String.valueOf(ZoomManager.getPercent(host)));
-        zoom.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_DONE) applyZoom();
-            return false;
+        zoom.setOnSaveListener(value -> {
+            int percent;
+            try {
+                percent = ZoomManager.clamp(Integer.parseInt(value.trim()));
+            } catch (NumberFormatException e) {
+                percent = ZoomManager.getPercent(host);
+            }
+            prefs.setZoomPercent(percent);
+            zoom.setText(String.valueOf(percent));
+            ZoomManager.apply(host, host.findViewById(R.id.root));
         });
-        zoom.setOnFocusChangeListener((v, hasFocus) -> {
-            if (!hasFocus) applyZoom();
-        });
     }
-
-    private void applyZoom() {
-        saveZoom();
-        host.refreshTheme();
-    }
-
-    private void saveZoom() {
-        EditText zoom = (EditText) root.findViewById(R.id.zoom);
-        int percent;
-        try {
-            percent = ZoomManager.clamp(Integer.parseInt(zoom.getText().toString().trim()));
-        } catch (NumberFormatException e) {
-            percent = ZoomManager.getPercent(host);
-        }
-        String normalized = String.valueOf(percent);
-        if (!normalized.equals(zoom.getText().toString())) zoom.setText(normalized);
-        prefs.setZoomPercent(percent);
-    }
-
-    // Tabs order
 
     private int tabLabel(int page) {
         switch (page) {
@@ -146,7 +126,6 @@ public class SettingsPage implements Page {
         renderTabOrder();
     }
 
-    /** One row per tab with up / down arrows, like the list editor. Rebuilt after every move. */
     private void renderTabOrder() {
         final int[] order = prefs.getTabOrder();
         LinearLayout list = (LinearLayout) root.findViewById(R.id.tab_order_list);

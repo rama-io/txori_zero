@@ -20,12 +20,12 @@ import com.rama.txori_zero.managers.ThemeManager;
 import com.rama.txori_zero.managers.ZoomManager;
 import com.rama.txori_zero.objects.Task;
 import com.rama.txori_zero.widgets.WdRadioGroup;
+import com.rama.txori_zero.widgets.WdTextbox;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Picks a list, shuffles its tasks and gives each one the same short timer. */
 public class RoulettePage implements Page {
     private final Main host;
     private final DatabaseHelper helper;
@@ -33,7 +33,7 @@ public class RoulettePage implements Page {
     private final PrefsManager prefs;
     private final View chooseSection;
     private final View runningSection;
-    private final EditText timerInput;
+    private final WdTextbox timerInput;
     private final WdRadioGroup lists;
     private final Button counter;
     private final TextView taskName;
@@ -76,18 +76,19 @@ public class RoulettePage implements Page {
         prefs = PrefsManager.getInstance(host);
         chooseSection = root.findViewById(R.id.roulette_choose);
         runningSection = root.findViewById(R.id.roulette_running);
-        timerInput = (EditText) root.findViewById(R.id.roulette_timer_input);
-        lists = (WdRadioGroup) root.findViewById(R.id.roulette_lists);
-        counter = (Button) root.findViewById(R.id.roulette_counter);
-        taskName = (TextView) root.findViewById(R.id.roulette_task_name);
-        startButton = (Button) root.findViewById(R.id.roulette_start);
-        nextButton = (Button) root.findViewById(R.id.roulette_next);
+        timerInput = root.findViewById(R.id.roulette_timer);
+        lists = root.findViewById(R.id.roulette_lists);
+        counter = root.findViewById(R.id.roulette_counter);
+        taskName = root.findViewById(R.id.roulette_task_name);
+        startButton = root.findViewById(R.id.roulette_start);
+        nextButton = root.findViewById(R.id.roulette_next);
 
         String saved = Hms.normalize(prefs.getRouletteTimer());
         timerMs = Hms.toMs(saved);
         timerInput.setText(saved.replaceFirst("^0+", ""));
+        timerInput.setOnSaveListener(value -> saveTimer());
 
-        root.findViewById(R.id.roulette_timer_save).setOnClickListener(v -> saveTimer());
+
         startButton.setOnClickListener(v -> start());
         nextButton.setOnClickListener(v -> next());
         View.OnClickListener tap = v -> {

@@ -104,12 +104,6 @@ public class Main extends BaseActivity {
     }
 
     @Override
-    protected void onPause() {
-        settings.flush();
-        super.onPause();
-    }
-
-    @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         settings.onActivityResult(requestCode, resultCode, data);
@@ -134,8 +128,6 @@ public class Main extends BaseActivity {
     }
 
     private void navigateTo(int page) {
-        // Leaving settings: commit a zoom value that is still being typed.
-        if (settings != null && currentPage == WdNavbar.SETTINGS && page != currentPage) settings.flush();
         currentPage = page;
         for (int i = 0; i < pageViews.length; i++) {
             pageViews[i].setVisibility(i == page ? View.VISIBLE : View.GONE);
