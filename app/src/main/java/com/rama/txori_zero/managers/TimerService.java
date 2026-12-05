@@ -86,9 +86,7 @@ public class TimerService extends Service {
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setShowWhen(true);
-        if (Build.VERSION.SDK_INT >= 16) {
-            builder.setUsesChronometer(true);
-        }
+        builder.setUsesChronometer(true);
         if (timerRunning) {
             builder.setWhen(wallNow + (timerEnd - now));
             if (Build.VERSION.SDK_INT >= 24) builder.setChronometerCountDown(true);

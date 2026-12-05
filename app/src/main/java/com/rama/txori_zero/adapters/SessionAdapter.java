@@ -396,9 +396,7 @@ public class SessionAdapter extends BaseAdapter {
                 WdRadio radio = groups.addOption(sessions.get(i).name);
                 if (sessions.get(i).id == sessionId) radio.setChecked(true);
             }
-            FontManager.apply(groups, FontManager.getJersey25(context));
-            ThemeManager.applyViews(context, groups);
-            ZoomManager.apply(context, groups);
+            ThemeManager.styleViews(context, groups);
 
             if (row == null) {
                 duration.setText("000100");

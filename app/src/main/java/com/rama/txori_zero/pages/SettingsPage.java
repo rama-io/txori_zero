@@ -31,48 +31,25 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-public class SettingsPage implements Page {
+public class SettingsPage extends Page {
     public static final int REQUEST_EXPORT = 1;
     public static final int REQUEST_IMPORT = 2;
 
-    private final Main host;
     private final View root;
     private final PrefsManager prefs;
 
     public SettingsPage(Main host, View root) {
-        this.host = host;
+        super(host);
         this.root = root;
         prefs = PrefsManager.getInstance(host);
         setupSystem();
-        setupTabOrder();
+        renderTabOrder();
         setupNotifications();
         setupThemes();
         setupAccents();
         updateAccentVisibility();
         setupData();
         root.findViewById(R.id.go_about).setOnClickListener(v -> host.startActivity(new Intent(host, About.class)));
-    }
-
-    @Override
-    public void onShow() {
-        syncTopBar();
-    }
-
-    @Override
-    public void onEdit() {
-    }
-
-    @Override
-    public void onClose() {
-    }
-
-    @Override
-    public void syncTopBar() {
-        host.setTopBar(false, false);
-    }
-
-    @Override
-    public void destroy() {
     }
 
     private void bindFlag(int id, final String key) {
@@ -120,10 +97,6 @@ public class SettingsPage implements Page {
         }
     }
 
-    private void setupTabOrder() {
-        renderTabOrder();
-    }
-
     private void renderTabOrder() {
         final int[] order = prefs.getTabOrder();
         LinearLayout list = root.findViewById(R.id.tab_order_list);
@@ -147,9 +120,7 @@ public class SettingsPage implements Page {
             }
             list.addView(row);
         }
-        FontManager.apply(list, FontManager.getJersey25(host));
-        ZoomManager.apply(host, list);
-        ThemeManager.applyViews(host, list);
+        ThemeManager.styleViews(host, list);
     }
 
     private void moveTab(int[] order, int from, int to) {
@@ -174,11 +145,6 @@ public class SettingsPage implements Page {
     }
 
     private void setupThemes() {
-        if (Build.VERSION.SDK_INT < 11) {
-            root.findViewById(R.id.themes_section).setVisibility(View.GONE);
-            root.findViewById(R.id.themes_separator).setVisibility(View.GONE);
-            return;
-        }
         WdRadioGroup group = root.findViewById(R.id.theme_group);
         String current = prefs.getFlavor();
         for (final Themes.Flavor flavor : Themes.flavors()) {
@@ -194,13 +160,12 @@ public class SettingsPage implements Page {
     }
 
     private void updateAccentVisibility() {
-        int visibility = Build.VERSION.SDK_INT >= 11 && Themes.hasAccents(prefs.getFlavor()) ? View.VISIBLE : View.GONE;
+        int visibility = Themes.hasAccents(prefs.getFlavor()) ? View.VISIBLE : View.GONE;
         root.findViewById(R.id.accent_section).setVisibility(visibility);
         root.findViewById(R.id.accent_separator).setVisibility(visibility);
     }
 
     private void setupAccents() {
-        if (Build.VERSION.SDK_INT < 11) return;
         WdRadioGroup group = root.findViewById(R.id.accent_group);
         String current = prefs.getAccent();
         boolean random = PrefTheme.ACCENT_RANDOM.equals(current);
@@ -224,11 +189,6 @@ public class SettingsPage implements Page {
     }
 
     private void setupData() {
-        if (Build.VERSION.SDK_INT < 19) {
-            root.findViewById(R.id.data_section).setVisibility(View.GONE);
-            root.findViewById(R.id.data_separator).setVisibility(View.GONE);
-            return;
-        }
         root.findViewById(R.id.export_button).setOnClickListener(v -> {
             Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);

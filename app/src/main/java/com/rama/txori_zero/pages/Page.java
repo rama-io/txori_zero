@@ -1,13 +1,28 @@
 package com.rama.txori_zero.pages;
 
-public interface Page {
-    void onShow();
+import com.rama.txori_zero.activities.Main;
 
-    void onEdit();
+public abstract class Page {
+    protected final Main host;
 
-    void onClose();
+    Page(Main host) {
+        this.host = host;
+    }
 
-    void syncTopBar();
+    public void onShow() {
+        syncTopBar();
+    }
 
-    void destroy();
+    public void onEdit() {
+    }
+
+    public void onClose() {
+    }
+
+    public void syncTopBar() {
+        host.setTopBar(false, false);
+    }
+
+    public void destroy() {
+    }
 }

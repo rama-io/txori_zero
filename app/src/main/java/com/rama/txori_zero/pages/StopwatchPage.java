@@ -10,8 +10,7 @@ import com.rama.txori_zero.activities.Main;
 import com.rama.txori_zero.helpers.Hms;
 import com.rama.txori_zero.managers.TimerService;
 
-public class StopwatchPage implements Page {
-    private final Main host;
+public class StopwatchPage extends Page {
     private final Button counter;
     private final Handler handler = new Handler();
     private boolean running;
@@ -28,7 +27,7 @@ public class StopwatchPage implements Page {
     };
 
     public StopwatchPage(Main host, View root) {
-        this.host = host;
+        super(host);
         counter = root.findViewById(R.id.stopwatch_counter);
         counter.setOnClickListener(v -> {
             if (running) pause();
@@ -59,24 +58,6 @@ public class StopwatchPage implements Page {
         handler.removeCallbacks(ticker);
         pausedElapsed = 0;
         start();
-    }
-
-    @Override
-    public void onShow() {
-        syncTopBar();
-    }
-
-    @Override
-    public void onEdit() {
-    }
-
-    @Override
-    public void onClose() {
-    }
-
-    @Override
-    public void syncTopBar() {
-        host.setTopBar(false, false);
     }
 
     @Override

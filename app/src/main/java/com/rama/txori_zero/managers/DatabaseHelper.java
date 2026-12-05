@@ -55,7 +55,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public List<Task> getSessionTasks(SQLiteDatabase db, long sessionId) {
         List<Task> tasks = new ArrayList<Task>();
-        Cursor c = db.rawQuery("SELECT ss.id, t.id, t.label, t.duration, t.rest_duration FROM session_steps ss JOIN tasks t ON ss.task_id = t.id WHERE ss.session_id = ? ORDER BY ss.step_order", new String[]{String.valueOf(sessionId)});
+        Cursor c = db.rawQuery("SELECT ss.id, t.id, t.label, t.duration, t.rest_duration FROM session_steps ss JOIN tasks t ON ss.task_id = t.id WHERE ss.session_id = ? ORDER BY ss.step_order", args(sessionId));
         try {
             while (c.moveToNext()) {
                 tasks.add(new Task(c.getLong(1), c.getLong(0), c.getString(2), orZero(c.getString(3)), orZero(c.getString(4))));
@@ -89,11 +89,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public void renameSession(SQLiteDatabase db, long sessionId, String name) {
         ContentValues values = new ContentValues();
         values.put("name", name);
-        db.update("sessions", values, "id = ?", new String[]{String.valueOf(sessionId)});
+        update(db, "sessions", values, sessionId);
     }
 
     public void deleteSession(SQLiteDatabase db, long sessionId) {
-        String[] args = {String.valueOf(sessionId)};
+        String[] args = args(sessionId);
         db.delete("session_steps", "session_id = ?", args);
         db.delete("sessions", "id = ?", args);
     }
@@ -106,27 +106,27 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     public long addTaskToSession(SQLiteDatabase db, long sessionId, String label, String duration, String restDuration) {
         long taskId = getOrCreateTaskId(db, label, duration, restDuration);
-        insertStep(db, sessionId, taskId, maxOf(db, "SELECT COALESCE(MAX(step_order), 0) FROM session_steps WHERE session_id = ?", new String[]{String.valueOf(sessionId)}) + 1);
+        ContentValues values = new ContentValues();
+        values.put("session_id", sessionId);
+        values.put("task_id", taskId);
+        values.put("step_order", nextStepOrder(db, sessionId));
+        db.insert("session_steps", null, values);
         return taskId;
     }
 
     public void updateTask(SQLiteDatabase db, long taskId, String label, String duration, String restDuration) {
-        ContentValues values = new ContentValues();
-        values.put("label", label);
-        values.put("duration", duration);
-        values.put("rest_duration", restDuration);
-        db.update("tasks", values, "id = ?", new String[]{String.valueOf(taskId)});
+        update(db, "tasks", taskValues(label, duration, restDuration), taskId);
     }
 
     public void moveStep(SQLiteDatabase db, long stepId, long targetSessionId) {
         ContentValues values = new ContentValues();
         values.put("session_id", targetSessionId);
-        values.put("step_order", maxOf(db, "SELECT COALESCE(MAX(step_order), 0) FROM session_steps WHERE session_id = ?", new String[]{String.valueOf(targetSessionId)}) + 1);
-        db.update("session_steps", values, "id = ?", new String[]{String.valueOf(stepId)});
+        values.put("step_order", nextStepOrder(db, targetSessionId));
+        update(db, "session_steps", values, stepId);
     }
 
     public void removeStep(SQLiteDatabase db, long stepId) {
-        db.delete("session_steps", "id = ?", new String[]{String.valueOf(stepId)});
+        db.delete("session_steps", "id = ?", args(stepId));
     }
 
     public void swapStepOrder(SQLiteDatabase db, long stepA, long stepB) {
@@ -138,8 +138,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     private void swapOrder(SQLiteDatabase db, String table, String column, long idA, long idB) {
-        int orderA = maxOf(db, "SELECT " + column + " FROM " + table + " WHERE id = ?", new String[]{String.valueOf(idA)});
-        int orderB = maxOf(db, "SELECT " + column + " FROM " + table + " WHERE id = ?", new String[]{String.valueOf(idB)});
+        int orderA = maxOf(db, "SELECT " + column + " FROM " + table + " WHERE id = ?", args(idA));
+        int orderB = maxOf(db, "SELECT " + column + " FROM " + table + " WHERE id = ?", args(idB));
         db.execSQL("UPDATE " + table + " SET " + column + " = ? WHERE id = ?", new Object[]{orderB, idA});
         db.execSQL("UPDATE " + table + " SET " + column + " = ? WHERE id = ?", new Object[]{orderA, idB});
     }
@@ -164,52 +164,56 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         } finally {
             c.close();
         }
+        return db.insert("tasks", null, taskValues(label, duration, restDuration));
+    }
+
+    private static ContentValues taskValues(String label, String duration, String restDuration) {
         ContentValues values = new ContentValues();
         values.put("label", label);
         values.put("duration", duration);
         values.put("rest_duration", restDuration);
-        return db.insert("tasks", null, values);
+        return values;
     }
 
-    private void insertStep(SQLiteDatabase db, long sessionId, long taskId, int order) {
-        ContentValues values = new ContentValues();
-        values.put("session_id", sessionId);
-        values.put("task_id", taskId);
-        values.put("step_order", order);
-        db.insert("session_steps", null, values);
+    private static String[] args(long id) {
+        return new String[]{String.valueOf(id)};
+    }
+
+    private static void update(SQLiteDatabase db, String table, ContentValues values, long id) {
+        db.update(table, values, "id = ?", args(id));
+    }
+
+    private int nextStepOrder(SQLiteDatabase db, long sessionId) {
+        return maxOf(db, "SELECT COALESCE(MAX(step_order), 0) FROM session_steps WHERE session_id = ?", args(sessionId)) + 1;
     }
 
     private void seed(SQLiteDatabase db) {
         long morning = createSession(db, "Morning Reset");
-        add(db, morning, "Drink Water", "000500", "000000");
-        add(db, morning, "Brush Teeth", "000500", "000000");
-        add(db, morning, "Shower", "001000", "000000");
-        add(db, morning, "Tidy Room", "000500", "000000");
-        add(db, morning, "Wash Dishes", "000500", "000000");
+        addTaskToSession(db, morning, "Drink Water", "000500", "000000");
+        addTaskToSession(db, morning, "Brush Teeth", "000500", "000000");
+        addTaskToSession(db, morning, "Shower", "001000", "000000");
+        addTaskToSession(db, morning, "Tidy Room", "000500", "000000");
+        addTaskToSession(db, morning, "Wash Dishes", "000500", "000000");
 
         long workout = createSession(db, "Workout");
-        add(db, workout, "Getting Ready", "000015", "000000");
-        add(db, workout, "Chest Opener", "000130", "000100");
-        add(db, workout, "Dead Hang", "000040", "000100");
+        addTaskToSession(db, workout, "Getting Ready", "000015", "000000");
+        addTaskToSession(db, workout, "Chest Opener", "000130", "000100");
+        addTaskToSession(db, workout, "Dead Hang", "000040", "000100");
         for (int i = 0; i < 2; i++) {
-            add(db, workout, "Pull-Up x12", "000030", "000130");
-            add(db, workout, "Push-Up x40", "000100", "000100");
+            addTaskToSession(db, workout, "Pull-Up x12", "000030", "000130");
+            addTaskToSession(db, workout, "Push-Up x40", "000100", "000100");
         }
-        for (int i = 0; i < 2; i++) add(db, workout, "Chin-Up x12", "000030", "000130");
-        for (int i = 0; i < 2; i++) add(db, workout, "Hip Thrust x30", "000100", "000100");
-        add(db, workout, "Wall Sit", "000100", "000100");
-        for (int i = 0; i < 2; i++) add(db, workout, "Crunches x12", "000100", "000100");
-        add(db, workout, "Plank", "000100", "000100");
-        add(db, workout, "Dead Hang", "000100", "000015");
-        add(db, workout, "Deep Squat", "000100", "000015");
-        add(db, workout, "Split Stretch", "000100", "000000");
+        for (int i = 0; i < 2; i++) addTaskToSession(db, workout, "Chin-Up x12", "000030", "000130");
+        for (int i = 0; i < 2; i++) addTaskToSession(db, workout, "Hip Thrust x30", "000100", "000100");
+        addTaskToSession(db, workout, "Wall Sit", "000100", "000100");
+        for (int i = 0; i < 2; i++) addTaskToSession(db, workout, "Crunches x12", "000100", "000100");
+        addTaskToSession(db, workout, "Plank", "000100", "000100");
+        addTaskToSession(db, workout, "Dead Hang", "000100", "000015");
+        addTaskToSession(db, workout, "Deep Squat", "000100", "000015");
+        addTaskToSession(db, workout, "Split Stretch", "000100", "000000");
 
         long roulette = createSession(db, "Roulette");
         String[] breaks = {"Drink Water", "Stand Up", "Walk Around", "Change Sitting Position", "Roll Shoulders", "Neck Stretch", "Wrist Stretch", "Goblin Posture Detected", "Look Away From Screen", "Touch Grass"};
-        for (String label : breaks) add(db, roulette, label, "000100", "000000");
-    }
-
-    private void add(SQLiteDatabase db, long sessionId, String label, String duration, String rest) {
-        addTaskToSession(db, sessionId, label, duration, rest);
+        for (String label : breaks) addTaskToSession(db, roulette, label, "000100", "000000");
     }
 }

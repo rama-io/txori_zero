@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.res.TypedArray;
 import android.util.AttributeSet;
 import android.view.HapticFeedbackConstants;
-import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -57,16 +56,6 @@ public class WdCollapsibleSection extends LinearLayout {
         });
         header.setFocusable(true);
         header.setFocusableInTouchMode(false);
-        header.setOnKeyListener((v, keyCode, event) -> {
-            if (event.getAction() == KeyEvent.ACTION_DOWN && (keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_DPAD_CENTER)) {
-                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-                boolean next = !isExpanded();
-                applyState(next);
-                saveState(next);
-                return true;
-            }
-            return false;
-        });
     }
 
     @Override

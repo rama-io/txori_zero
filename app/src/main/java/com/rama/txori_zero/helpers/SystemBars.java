@@ -25,8 +25,6 @@ public final class SystemBars {
         window.setBackgroundDrawable(new ColorDrawable(base));
 
         int sdk = Build.VERSION.SDK_INT;
-        if (sdk < 21) return;
-
         boolean lightBg = isLight(base);
 
         int statusColor = (lightBg && sdk < 23) ? scrim(base) : Color.TRANSPARENT;
@@ -68,8 +66,6 @@ public final class SystemBars {
 
     @SuppressWarnings("deprecation")
     public static void applyInsets(final View root) {
-        if (Build.VERSION.SDK_INT < 21) return;
-
         final int padLeft = root.getPaddingLeft();
         final int padTop = root.getPaddingTop();
         final int padRight = root.getPaddingRight();

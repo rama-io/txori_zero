@@ -71,6 +71,13 @@ public final class ThemeManager {
         applyRecursively(root, palette, colorMapFor(context, palette));
     }
 
+    /** Font, theme and zoom for views added at runtime. */
+    public static void styleViews(Context context, View root) {
+        FontManager.apply(root, FontManager.getJersey25(context));
+        applyViews(context, root);
+        ZoomManager.apply(context, root);
+    }
+
     private static Themes.Palette cachedPalette;
     private static Map<Integer, Integer> cachedMap;
 
@@ -119,7 +126,7 @@ public final class ThemeManager {
         }
         Drawable background = view.getBackground();
         if (background instanceof ColorDrawable) {
-            int color = getColorDrawableColor((ColorDrawable) background);
+            int color = ((ColorDrawable) background).getColor();
             Integer mapped = map.get(color);
 
             if (mapped != null) {
@@ -134,48 +141,23 @@ public final class ThemeManager {
         int highlight = withAlpha(palette.accent, 110);
         StateListDrawable selector = new StateListDrawable();
         selector.addState(new int[]{android.R.attr.state_pressed}, new ColorDrawable(highlight));
-        if (android.os.Build.VERSION.SDK_INT >= 14) {
-            selector.addState(new int[]{android.R.attr.state_focused}, new ColorDrawable(highlight));
-        }
+        selector.addState(new int[]{android.R.attr.state_focused}, new ColorDrawable(highlight));
         selector.addState(new int[]{}, new ColorDrawable(Color.TRANSPARENT));
         return selector;
     }
 
-    private static int getColorDrawableColor(ColorDrawable drawable) {
-        try {
-            return (Integer) ColorDrawable.class.getMethod("getColor").invoke(drawable);
-        } catch (Exception e) {
-            return Integer.MIN_VALUE;
-        }
-    }
-
+    @SuppressWarnings("deprecation")
     private static Map<Integer, Integer> buildColorMap(Context context, Themes.Palette target) {
         Map<Integer, Integer> map = new HashMap<>();
-        List<Themes.Palette> all = Themes.all();
-        for (int i = 0; i < all.size(); i++) {
-            Themes.Palette p = all.get(i);
-            map.put(p.text, target.text);
-            map.put(p.base, target.base);
-            map.put(p.surface_0, target.surface_0);
-            map.put(p.surface_1, target.surface_1);
-            map.put(p.disabled, target.disabled);
-            map.put(p.border, target.border);
-            map.put(p.accent, target.accent);
-            map.put(p.success, target.success);
-            map.put(p.warning, target.warning);
-            map.put(p.error, target.error);
+        int[] to = Themes.colors(target);
+        for (Themes.Palette palette : Themes.all()) {
+            int[] from = Themes.colors(palette);
+            for (int i = 0; i < to.length; i++) map.put(from[i], to[i]);
         }
-        android.content.res.Resources res = context.getResources();
-        map.put(res.getColor(R.color.text), target.text);
-        map.put(res.getColor(R.color.base), target.base);
-        map.put(res.getColor(R.color.surface_0), target.surface_0);
-        map.put(res.getColor(R.color.surface_1), target.surface_1);
-        map.put(res.getColor(R.color.disabled), target.disabled);
-        map.put(res.getColor(R.color.border), target.border);
-        map.put(res.getColor(R.color.accent), target.accent);
-        map.put(res.getColor(R.color.success), target.success);
-        map.put(res.getColor(R.color.warning), target.warning);
-        map.put(res.getColor(R.color.error), target.error);
+        // XML defaults, in the same order as Themes.colors()
+        int[] defaults = {R.color.text, R.color.base, R.color.surface_0, R.color.surface_1, R.color.disabled,
+                R.color.border, R.color.accent, R.color.success, R.color.warning, R.color.error};
+        for (int i = 0; i < to.length; i++) map.put(context.getResources().getColor(defaults[i]), to[i]);
         return map;
     }
 }

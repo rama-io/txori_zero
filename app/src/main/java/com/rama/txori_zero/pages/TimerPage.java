@@ -1,8 +1,6 @@
 package com.rama.txori_zero.pages;
 
 import android.content.Context;
-import android.os.Handler;
-import android.os.SystemClock;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -11,47 +9,38 @@ import android.widget.Toast;
 
 import com.rama.txori_zero.R;
 import com.rama.txori_zero.activities.Main;
+import com.rama.txori_zero.helpers.Countdown;
 import com.rama.txori_zero.helpers.Hms;
 import com.rama.txori_zero.managers.NotifyManager;
 import com.rama.txori_zero.managers.PrefsManager;
 import com.rama.txori_zero.managers.TimerService;
 
-public class TimerPage implements Page {
-    private final Main host;
+public class TimerPage extends Page {
     private final PrefsManager prefs;
     private final Button timerButton;
     private final View editView;
     private final EditText input;
     private final Button saveButton;
     private final Button resetButton;
-    private final Handler handler = new Handler();
+    private final Countdown countdown = new Countdown(new Countdown.Listener() {
+        @Override
+        public void onTick(long leftMs) {
+            timerButton.setText(Hms.clockMs(leftMs));
+        }
 
-    private boolean running;
+        @Override
+        public void onFinish() {
+            timerButton.setText(R.string.clock_zero_full);
+            TimerService.setTimer(host, false, 0);
+            NotifyManager.finish(host, host.flashAction());
+        }
+    });
+
     private boolean editing;
     private long initialMs;
-    private long remainingMs;
-    private long startTime;
-
-    private final Runnable ticker = new Runnable() {
-        @Override
-        public void run() {
-            if (!running) return;
-            long left = remainingMs - (SystemClock.elapsedRealtime() - startTime);
-            if (left <= 0) {
-                running = false;
-                remainingMs = 0;
-                timerButton.setText(R.string.clock_zero_full);
-                TimerService.setTimer(host, false, 0);
-                NotifyManager.finish(host, host.flashAction());
-                return;
-            }
-            timerButton.setText(Hms.clockMs(left));
-            handler.postDelayed(this, 50);
-        }
-    };
 
     public TimerPage(Main host, View root) {
-        this.host = host;
+        super(host);
         prefs = PrefsManager.getInstance(host);
         timerButton = root.findViewById(R.id.timer_button);
         editView = root.findViewById(R.id.timer_edit_view);
@@ -61,7 +50,7 @@ public class TimerPage implements Page {
 
         String saved = Hms.normalize(prefs.getAppTimer());
         initialMs = Hms.toMs(saved);
-        remainingMs = initialMs;
+        countdown.set(initialMs);
         timerButton.setText(Hms.display(saved));
 
         timerButton.setOnClickListener(v -> toggle());
@@ -75,41 +64,34 @@ public class TimerPage implements Page {
 
     private void toggle() {
         if (initialMs <= 0) return;
-        if (running) pause();
-        else if (remainingMs <= 0) reset();
+        if (countdown.isRunning()) pause();
+        else if (countdown.getRemainingMs() <= 0) reset();
         else start();
     }
 
     private void start() {
-        if (remainingMs <= 0) return;
-        running = true;
-        startTime = SystemClock.elapsedRealtime();
-        handler.post(ticker);
-        TimerService.setTimer(host, true, remainingMs);
+        if (countdown.getRemainingMs() <= 0) return;
+        countdown.start();
+        TimerService.setTimer(host, true, countdown.getRemainingMs());
     }
 
     private void pause() {
-        if (!running) return;
-        remainingMs -= SystemClock.elapsedRealtime() - startTime;
-        running = false;
-        handler.removeCallbacks(ticker);
+        countdown.pause();
         TimerService.setTimer(host, false, 0);
     }
 
     private void reset() {
-        handler.removeCallbacks(ticker);
-        remainingMs = initialMs;
+        countdown.set(initialMs);
         timerButton.setText(Hms.clockMs(initialMs));
         start();
     }
 
     private void save() {
         String digits = Hms.normalize(input.getText().toString());
-        handler.removeCallbacks(ticker);
-        running = false;
+        countdown.stop();
         TimerService.setTimer(host, false, 0);
         initialMs = Hms.toMs(digits);
-        remainingMs = initialMs;
+        countdown.set(initialMs);
         timerButton.setText(Hms.display(digits));
         prefs.setAppTimer(digits);
         Toast.makeText(host, R.string.toast_timer_saved, Toast.LENGTH_SHORT).show();
@@ -140,11 +122,6 @@ public class TimerPage implements Page {
     }
 
     @Override
-    public void onShow() {
-        syncTopBar();
-    }
-
-    @Override
     public void onEdit() {
         setEditing(true);
     }
@@ -161,7 +138,7 @@ public class TimerPage implements Page {
 
     @Override
     public void destroy() {
-        handler.removeCallbacks(ticker);
+        countdown.stop();
         TimerService.setTimer(host, false, 0);
     }
 }

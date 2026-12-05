@@ -19,8 +19,7 @@ import com.rama.txori_zero.objects.SessionItem;
 import java.util.ArrayList;
 import java.util.List;
 
-public class HomePage implements Page, WorkoutManager.Listener, SessionAdapter.Listener {
-    private final Main host;
+public class HomePage extends Page implements WorkoutManager.Listener, SessionAdapter.Listener {
     private final View root;
     private final ListView listView;
     private final TextView taskName;
@@ -41,7 +40,7 @@ public class HomePage implements Page, WorkoutManager.Listener, SessionAdapter.L
     private String activeName = "";
 
     public HomePage(Main host, View root, DatabaseHelper helper, SQLiteDatabase db) {
-        this.host = host;
+        super(host);
         this.root = root;
         listView = root.findViewById(R.id.task_list);
         taskName = root.findViewById(R.id.current_task_name);
@@ -72,11 +71,6 @@ public class HomePage implements Page, WorkoutManager.Listener, SessionAdapter.L
 
     public void refreshTheme() {
         adapter.notifyDataSetChanged();
-    }
-
-    @Override
-    public void onShow() {
-        syncTopBar();
     }
 
     @Override

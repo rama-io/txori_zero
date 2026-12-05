@@ -1,8 +1,6 @@
 package com.rama.txori_zero.pages;
 
 import android.database.sqlite.SQLiteDatabase;
-import android.os.Handler;
-import android.os.SystemClock;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -10,13 +8,12 @@ import android.widget.Toast;
 
 import com.rama.txori_zero.R;
 import com.rama.txori_zero.activities.Main;
+import com.rama.txori_zero.helpers.Countdown;
 import com.rama.txori_zero.helpers.Hms;
 import com.rama.txori_zero.managers.DatabaseHelper;
-import com.rama.txori_zero.managers.FontManager;
 import com.rama.txori_zero.managers.NotifyManager;
 import com.rama.txori_zero.managers.PrefsManager;
 import com.rama.txori_zero.managers.ThemeManager;
-import com.rama.txori_zero.managers.ZoomManager;
 import com.rama.txori_zero.objects.Task;
 import com.rama.txori_zero.widgets.WdRadioGroup;
 import com.rama.txori_zero.widgets.WdTextbox;
@@ -25,8 +22,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class RoulettePage implements Page {
-    private final Main host;
+public class RoulettePage extends Page {
     private final DatabaseHelper helper;
     private final SQLiteDatabase db;
     private final PrefsManager prefs;
@@ -38,38 +34,30 @@ public class RoulettePage implements Page {
     private final TextView taskName;
     private final Button startButton;
     private final Button nextButton;
-    private final Handler handler = new Handler();
 
     private final List<Long> sessionIds = new ArrayList<>();
     private List<Task> shuffled = new ArrayList<>();
     private int currentIndex;
     private boolean started;
-    private boolean running;
     private boolean waiting;
     private long timerMs;
-    private long remainingMs;
-    private long startTime;
 
-    private final Runnable ticker = new Runnable() {
+    private final Countdown countdown = new Countdown(new Countdown.Listener() {
         @Override
-        public void run() {
-            if (!running) return;
-            long left = remainingMs - (SystemClock.elapsedRealtime() - startTime);
-            if (left <= 0) {
-                running = false;
-                remainingMs = 0;
-                waiting = true;
-                counter.setText(R.string.status_go);
-                NotifyManager.finish(host, host.flashAction());
-                return;
-            }
-            counter.setText(Hms.clockMs(left));
-            handler.postDelayed(this, 50);
+        public void onTick(long leftMs) {
+            counter.setText(Hms.clockMs(leftMs));
         }
-    };
+
+        @Override
+        public void onFinish() {
+            waiting = true;
+            counter.setText(R.string.status_go);
+            NotifyManager.finish(host, host.flashAction());
+        }
+    });
 
     public RoulettePage(Main host, View root, DatabaseHelper helper, SQLiteDatabase db) {
-        this.host = host;
+        super(host);
         this.helper = helper;
         this.db = db;
         prefs = PrefsManager.getInstance(host);
@@ -87,13 +75,12 @@ public class RoulettePage implements Page {
         timerInput.setText(saved.replaceFirst("^0+", ""));
         timerInput.setOnSaveListener(value -> saveTimer());
 
-
         startButton.setOnClickListener(v -> start());
         nextButton.setOnClickListener(v -> next());
         View.OnClickListener tap = v -> {
             if (waiting) next();
-            else if (running) pause();
-            else resume();
+            else if (countdown.isRunning()) countdown.pause();
+            else countdown.start();
         };
         counter.setOnClickListener(tap);
         runningSection.setOnClickListener(tap);
@@ -127,9 +114,7 @@ public class RoulettePage implements Page {
             int index = group.getCheckedIndex();
             if (index >= 0 && index < sessionIds.size()) prefs.setRouletteList(sessionIds.get(index));
         });
-        FontManager.apply(lists, FontManager.getJersey25(host));
-        ZoomManager.apply(host, lists);
-        ThemeManager.applyViews(host, lists);
+        ThemeManager.styleViews(host, lists);
     }
 
     private void start() {
@@ -148,31 +133,13 @@ public class RoulettePage implements Page {
     private void showCurrent() {
         taskName.setText(shuffled.get(currentIndex).label);
         waiting = false;
-        remainingMs = timerMs;
-        counter.setText(Hms.clockMs(remainingMs));
-        startTimer();
-    }
-
-    private void startTimer() {
-        if (remainingMs <= 0) return;
-        running = true;
-        startTime = SystemClock.elapsedRealtime();
-        handler.post(ticker);
-    }
-
-    private void pause() {
-        remainingMs -= SystemClock.elapsedRealtime() - startTime;
-        running = false;
-        handler.removeCallbacks(ticker);
-    }
-
-    private void resume() {
-        startTimer();
+        countdown.set(timerMs);
+        counter.setText(Hms.clockMs(timerMs));
+        countdown.start();
     }
 
     private void next() {
-        handler.removeCallbacks(ticker);
-        running = false;
+        countdown.stop();
         currentIndex++;
         if (currentIndex >= shuffled.size()) {
             finishRoulette();
@@ -183,9 +150,8 @@ public class RoulettePage implements Page {
 
     private void finishRoulette() {
         started = false;
-        running = false;
         waiting = false;
-        handler.removeCallbacks(ticker);
+        countdown.stop();
         runningSection.setVisibility(View.GONE);
         chooseSection.setVisibility(View.VISIBLE);
         nextButton.setVisibility(View.GONE);
@@ -208,10 +174,6 @@ public class RoulettePage implements Page {
     }
 
     @Override
-    public void onEdit() {
-    }
-
-    @Override
     public void onClose() {
         finishRoulette();
     }
@@ -223,6 +185,6 @@ public class RoulettePage implements Page {
 
     @Override
     public void destroy() {
-        handler.removeCallbacks(ticker);
+        countdown.stop();
     }
 }

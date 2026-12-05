@@ -134,31 +134,19 @@ public final class Themes {
         return (color & 0xFFFFFF00) | b;
     }
 
+    private static final String[] COLOR_NAMES = {"text", "base", "surface_0", "surface_1", "disabled", "border", "accent", "success", "warning", "error"};
+
+    // Same order as COLOR_NAMES.
+    public static int[] colors(Palette p) {
+        return new int[]{p.text, p.base, p.surface_0, p.surface_1, p.disabled, p.border, p.accent, p.success, p.warning, p.error};
+    }
+
     public static int getColor(Palette palette, String name) {
-        switch (name) {
-            case "text":
-                return palette.text;
-            case "base":
-                return palette.base;
-            case "surface_0":
-                return palette.surface_0;
-            case "surface_1":
-                return palette.surface_1;
-            case "disabled":
-                return palette.disabled;
-            case "border":
-                return palette.border;
-            case "accent":
-                return palette.accent;
-            case "success":
-                return palette.success;
-            case "warning":
-                return palette.warning;
-            case "error":
-                return palette.error;
-            default:
-                return palette.text;
+        int[] colors = colors(palette);
+        for (int i = 0; i < COLOR_NAMES.length; i++) {
+            if (COLOR_NAMES[i].equals(name)) return colors[i];
         }
+        return palette.text;
     }
 
     public static List<Flavor> flavors() {

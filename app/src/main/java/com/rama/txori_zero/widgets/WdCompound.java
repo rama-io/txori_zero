@@ -161,9 +161,7 @@ public abstract class WdCompound extends LinearLayout {
     }
 
     private void updateAccessibility() {
-        if (Build.VERSION.SDK_INT >= 14) {
-            sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
-        }
+        sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
         invalidate();
     }
 

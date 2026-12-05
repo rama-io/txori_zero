@@ -2,6 +2,7 @@ package com.rama.txori_zero.managers;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.text.TextUtils;
 
 import com.rama.txori_zero.helpers.Hms;
 import com.rama.txori_zero.objects.PrefTheme;
@@ -196,12 +197,7 @@ public class PrefsManager {
     }
 
     public void setCollapsedSessions(Set<Long> ids) {
-        StringBuilder sb = new StringBuilder();
-        for (Long id : ids) {
-            if (sb.length() > 0) sb.append(',');
-            sb.append(id);
-        }
-        prefs.edit().putString(KEY_COLLAPSED, sb.toString()).commit();
+        prefs.edit().putString(KEY_COLLAPSED, TextUtils.join(",", ids)).commit();
     }
 
     public boolean getBoolean(String key, boolean defaultValue) {
