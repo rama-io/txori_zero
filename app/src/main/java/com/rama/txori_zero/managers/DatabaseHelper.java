@@ -15,7 +15,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String NAME = "txori_zero.db";
     private static final int VERSION = 1;
 
-    /** A session id with its display name. */
     public static final class Session {
         public final long id;
         public final String name;
@@ -39,11 +38,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     @Override
-    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Version 1 is the first schema, nothing to migrate yet.
-    }
-
-    // Queries
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {}
 
     public List<Task> getAllTasks(SQLiteDatabase db) {
         List<Task> tasks = new ArrayList<Task>();
@@ -58,7 +53,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return tasks;
     }
 
-    /** Tasks of one session in order. stepId is the session_steps row so duplicates can be told apart. */
     public List<Task> getSessionTasks(SQLiteDatabase db, long sessionId) {
         List<Task> tasks = new ArrayList<Task>();
         Cursor c = db.rawQuery("SELECT ss.id, t.id, t.label, t.duration, t.rest_duration FROM session_steps ss JOIN tasks t ON ss.task_id = t.id WHERE ss.session_id = ? ORDER BY ss.step_order", new String[]{String.valueOf(sessionId)});
@@ -85,8 +79,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         return result;
     }
 
-    // Writes
-
     public long createSession(SQLiteDatabase db, String name) {
         ContentValues values = new ContentValues();
         values.put("name", name);
@@ -106,7 +98,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.delete("sessions", "id = ?", args);
     }
 
-    /** Wipes every session, step and task. Used by backup restore before re-seeding. */
     public void clearAllUserData(SQLiteDatabase db) {
         db.delete("session_steps", null, null);
         db.delete("sessions", null, null);
@@ -127,7 +118,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.update("tasks", values, "id = ?", new String[]{String.valueOf(taskId)});
     }
 
-    /** Moves a step to the end of another session. */
     public void moveStep(SQLiteDatabase db, long stepId, long targetSessionId) {
         ContentValues values = new ContentValues();
         values.put("session_id", targetSessionId);
@@ -135,7 +125,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.update("session_steps", values, "id = ?", new String[]{String.valueOf(stepId)});
     }
 
-    /** Removes one step by its own key, so identical tasks in other sessions stay. */
     public void removeStep(SQLiteDatabase db, long stepId) {
         db.delete("session_steps", "id = ?", new String[]{String.valueOf(stepId)});
     }
@@ -147,8 +136,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public void swapSessionOrder(SQLiteDatabase db, long sessionA, long sessionB) {
         swapOrder(db, "sessions", "session_order", sessionA, sessionB);
     }
-
-    // Helpers
 
     private void swapOrder(SQLiteDatabase db, String table, String column, long idA, long idB) {
         int orderA = maxOf(db, "SELECT " + column + " FROM " + table + " WHERE id = ?", new String[]{String.valueOf(idA)});
@@ -191,8 +178,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put("step_order", order);
         db.insert("session_steps", null, values);
     }
-
-    // Starter data
 
     private void seed(SQLiteDatabase db) {
         long morning = createSession(db, "Morning Reset");

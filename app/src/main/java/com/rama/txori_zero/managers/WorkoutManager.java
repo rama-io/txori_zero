@@ -8,7 +8,6 @@ import com.rama.txori_zero.objects.SessionItem;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Runs one session at a time: task countdown, optional rest, and the session total. */
 public class WorkoutManager {
 
     public interface Listener {
@@ -26,7 +25,6 @@ public class WorkoutManager {
 
         void onSessionTick(long sessionId, long remainingMs);
 
-        /** headerRemainingMs: total the header should show, or null to revert to the static sum. */
         void onPlayingStateChanged(long sessionId, boolean playing, Long headerRemainingMs);
 
         void onGroupFinished(long sessionId);
@@ -38,7 +36,6 @@ public class WorkoutManager {
     private final Runnable onTick;
     private final Runnable onFinishNotify;
 
-    /** Shared with the adapter, which mutates it when the user edits the lists. */
     public List<SessionItem> items = new ArrayList<SessionItem>();
 
     private long activeSessionId = -1;
@@ -82,8 +79,6 @@ public class WorkoutManager {
     public long getGlobalRemainingMs() {
         return globalRemainingMs;
     }
-
-    // Public actions
 
     public void startGroup(long sessionId, int startIndex) {
         if (activeSessionId == sessionId && running) {
@@ -173,8 +168,6 @@ public class WorkoutManager {
         stopTask();
         cancelGlobalTimer();
     }
-
-    // Private helpers
 
     private SessionItem rowAt(int index) {
         if (index < 0 || index >= items.size()) return null;

@@ -11,9 +11,7 @@ import com.rama.txori_zero.managers.ThemeManager;
 import com.rama.txori_zero.managers.ZoomManager;
 
 public final class DialogHelper {
-    private DialogHelper() {
-        // Utility class
-    }
+    private DialogHelper() {}
 
     public static Dialog show(Activity activity, int layoutResId, DialogContent content) {
         View view = LayoutInflater.from(activity).inflate(layoutResId, null);

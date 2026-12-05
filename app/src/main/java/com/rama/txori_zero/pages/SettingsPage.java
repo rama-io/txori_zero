@@ -6,8 +6,6 @@ import android.os.Build;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
-import android.view.inputmethod.EditorInfo;
-import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -78,7 +76,7 @@ public class SettingsPage implements Page {
     }
 
     private void bindFlag(int id, final String key) {
-        WdCheckbox box = (WdCheckbox) root.findViewById(id);
+        WdCheckbox box = root.findViewById(id);
         box.setChecked(prefs.getFlag(key));
         box.setOnCheckedChangeListener(checked -> prefs.setBoolean(key, checked));
     }
@@ -86,7 +84,7 @@ public class SettingsPage implements Page {
     // System
 
     private void setupSystem() {
-        WdCheckbox keepAwake = (WdCheckbox) root.findViewById(R.id.keep_screen_awake);
+        WdCheckbox keepAwake = root.findViewById(R.id.keep_screen_awake);
         keepAwake.setChecked(prefs.getFlag(PrefsManager.KEEP_AWAKE));
         keepAwake.setOnCheckedChangeListener(checked -> {
             prefs.setBoolean(PrefsManager.KEEP_AWAKE, checked);
@@ -128,7 +126,7 @@ public class SettingsPage implements Page {
 
     private void renderTabOrder() {
         final int[] order = prefs.getTabOrder();
-        LinearLayout list = (LinearLayout) root.findViewById(R.id.tab_order_list);
+        LinearLayout list = root.findViewById(R.id.tab_order_list);
         list.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(host);
         for (int i = 0; i < order.length; i++) {
@@ -137,7 +135,6 @@ public class SettingsPage implements Page {
             ((TextView) row.findViewById(R.id.tab_label)).setText(tabLabel(order[i]));
             View up = row.findViewById(R.id.tab_up);
             View down = row.findViewById(R.id.tab_down);
-            // The ends can't move further; keep the space so the arrows stay aligned.
             up.setVisibility(i == 0 ? View.INVISIBLE : View.VISIBLE);
             down.setVisibility(i == order.length - 1 ? View.INVISIBLE : View.VISIBLE);
             up.setOnClickListener(v -> moveTab(order, index, index - 1));
@@ -161,11 +158,8 @@ public class SettingsPage implements Page {
         order[to] = tmp;
         prefs.setTabOrder(order);
         renderTabOrder();
-        // The navbar lives in Main and is already on screen, so reorder it right away.
         host.refreshTabOrder();
     }
-
-    // Notifications
 
     private void setupNotifications() {
         bindFlag(R.id.notify_sounds, PrefsManager.NOTIFY_SOUNDS);
@@ -179,15 +173,13 @@ public class SettingsPage implements Page {
         }
     }
 
-    // Theme and accent
-
     private void setupThemes() {
         if (Build.VERSION.SDK_INT < 11) {
             root.findViewById(R.id.themes_section).setVisibility(View.GONE);
             root.findViewById(R.id.themes_separator).setVisibility(View.GONE);
             return;
         }
-        WdRadioGroup group = (WdRadioGroup) root.findViewById(R.id.theme_group);
+        WdRadioGroup group = root.findViewById(R.id.theme_group);
         String current = prefs.getFlavor();
         for (final Themes.Flavor flavor : Themes.flavors()) {
             WdRadio radio = group.addOption(flavor.label);
@@ -201,7 +193,6 @@ public class SettingsPage implements Page {
         FontManager.apply(group, FontManager.getJersey25(host));
     }
 
-    /** Fixed palettes (the mono ones) have no accents, so the picker is hidden for them. */
     private void updateAccentVisibility() {
         int visibility = Build.VERSION.SDK_INT >= 11 && Themes.hasAccents(prefs.getFlavor()) ? View.VISIBLE : View.GONE;
         root.findViewById(R.id.accent_section).setVisibility(visibility);
@@ -210,7 +201,7 @@ public class SettingsPage implements Page {
 
     private void setupAccents() {
         if (Build.VERSION.SDK_INT < 11) return;
-        WdRadioGroup group = (WdRadioGroup) root.findViewById(R.id.accent_group);
+        WdRadioGroup group = root.findViewById(R.id.accent_group);
         String current = prefs.getAccent();
         boolean random = PrefTheme.ACCENT_RANDOM.equals(current);
 
@@ -231,8 +222,6 @@ public class SettingsPage implements Page {
         }
         FontManager.apply(group, FontManager.getJersey25(host));
     }
-
-    // Backup (Storage Access Framework, API 19+)
 
     private void setupData() {
         if (Build.VERSION.SDK_INT < 19) {
@@ -255,13 +244,11 @@ public class SettingsPage implements Page {
             dialog.dismiss();
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
-            // JSON files are labelled inconsistently by file providers, the content is validated instead
             intent.setType("*/*");
             host.startActivityForResult(intent, REQUEST_IMPORT);
         }));
     }
 
-    /** Forwarded by Main, which owns the activity result callback. */
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (resultCode != Main.RESULT_OK || data == null || data.getData() == null) return;
         Uri uri = data.getData();
@@ -272,7 +259,6 @@ public class SettingsPage implements Page {
             } else if (requestCode == REQUEST_IMPORT) {
                 BackupManager.Summary s = BackupManager.restore(host, uri);
                 toast(host.getString(R.string.toast_backup_imported, s.sessions, s.steps));
-                // Main loads its lists once, so restart it to pick up the new data.
                 Intent intent = new Intent(host, Main.class);
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 host.startActivity(intent);

@@ -5,7 +5,6 @@ import android.os.Handler;
 import android.os.SystemClock;
 import android.view.View;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -41,8 +40,8 @@ public class RoulettePage implements Page {
     private final Button nextButton;
     private final Handler handler = new Handler();
 
-    private final List<Long> sessionIds = new ArrayList<Long>();
-    private List<Task> shuffled = new ArrayList<Task>();
+    private final List<Long> sessionIds = new ArrayList<>();
+    private List<Task> shuffled = new ArrayList<>();
     private int currentIndex;
     private boolean started;
     private boolean running;
@@ -138,7 +137,7 @@ public class RoulettePage implements Page {
         if (index < 0 || index >= sessionIds.size()) return;
         List<Task> tasks = helper.getSessionTasks(db, sessionIds.get(index));
         if (tasks.isEmpty()) return;
-        shuffled = new ArrayList<Task>(tasks);
+        shuffled = new ArrayList<>(tasks);
         Collections.shuffle(shuffled);
         currentIndex = 0;
         started = true;

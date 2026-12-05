@@ -25,7 +25,6 @@ public class PrefsManager {
     private static final String KEY_FLAVOR = "settings:flavor";
     private static final String KEY_ACCENT = "settings:accent";
     private static final String KEY_ACCENT_ROLLED = "settings:accent_rolled";
-    /** Older builds stored flavor and accent as one id, e.g. "catppuccin_mocha_blue". Only read to migrate. */
     private static final String KEY_LEGACY_THEME = "settings:theme";
     private static final String KEY_LEGACY_THEME_ROLLED = "settings:theme_rolled_id";
     private static final String LEGACY_MOCHA_PREFIX = "catppuccin_mocha_";
@@ -48,7 +47,6 @@ public class PrefsManager {
         migrateLegacyTheme();
     }
 
-    /** Splits an old single theme id into {flavor, accent}, or null when it is not one. */
     private static String[] parseLegacyTheme(String id) {
         if (id == null) return null;
         if (id.startsWith(LEGACY_MOCHA_PREFIX)) {
@@ -58,7 +56,6 @@ public class PrefsManager {
             }
             return null;
         }
-        // Latte used to be fixed to its blue accent.
         if ("catppuccin_latte".equals(id)) return new String[]{"latte", "blue"};
         if (Themes.isFlavor(id) && !Themes.hasAccents(id)) return new String[]{id, PrefTheme.DEFAULT_ACCENT};
         return null;
@@ -115,7 +112,6 @@ public class PrefsManager {
         prefs.edit().putString(KEY_ACCENT_ROLLED, accentId).commit();
     }
 
-    /** Page ids (see WdNavbar) in tab order. Always a permutation of 0..3, whatever was stored. */
     public int[] getTabOrder() {
         return parseTabOrder(prefs.getString(KEY_TAB_ORDER, DEFAULT_TAB_ORDER));
     }
@@ -146,11 +142,8 @@ public class PrefsManager {
                     seen[id] = true;
                     order[n++] = id;
                 }
-            } catch (NumberFormatException ignored) {
-                // malformed entry
-            }
+            } catch (NumberFormatException ignored) {}
         }
-        // Anything missing keeps its default relative position at the end.
         for (String part : DEFAULT_TAB_ORDER.split(",")) {
             int id = Integer.parseInt(part);
             if (!seen[id]) order[n++] = id;
@@ -197,9 +190,7 @@ public class PrefsManager {
         for (String part : parts) {
             try {
                 result.add(Long.valueOf(part.trim()));
-            } catch (NumberFormatException ignored) {
-                // empty or malformed entry
-            }
+            } catch (NumberFormatException ignored) {}
         }
         return result;
     }
@@ -221,12 +212,10 @@ public class PrefsManager {
         prefs.edit().putBoolean(key, value).commit();
     }
 
-    /** Boolean setting with its real default (only sounds start enabled). */
     public boolean getFlag(String key) {
         return getBoolean(key, NOTIFY_SOUNDS.equals(key));
     }
 
-    /** Settings that travel with a backup. Session ids are recreated on import, so id based keys are left out. */
     public JSONObject exportSettings() {
         JSONObject json = new JSONObject();
         try {
@@ -239,19 +228,15 @@ public class PrefsManager {
             for (String key : BACKUP_BOOLEANS) {
                 json.put(key, getFlag(key));
             }
-        } catch (JSONException ignored) {
-            // keys are never null, so this cannot happen
-        }
+        } catch (JSONException ignored) {}
         return json;
     }
 
-    /** Only known keys are read, so backups from other builds cannot inject anything else. */
     public void importSettings(JSONObject json) {
         SharedPreferences.Editor editor = prefs.edit();
         String flavor = json.optString(KEY_FLAVOR, null);
         String accent = json.optString(KEY_ACCENT, null);
         if (flavor == null) {
-            // Backups from older builds carry a single theme id.
             String[] legacy = parseLegacyTheme(json.optString(KEY_LEGACY_THEME, null));
             if (legacy != null) {
                 flavor = legacy[0];

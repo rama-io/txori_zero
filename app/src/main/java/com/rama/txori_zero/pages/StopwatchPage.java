@@ -29,7 +29,7 @@ public class StopwatchPage implements Page {
 
     public StopwatchPage(Main host, View root) {
         this.host = host;
-        counter = (Button) root.findViewById(R.id.stopwatch_counter);
+        counter = root.findViewById(R.id.stopwatch_counter);
         counter.setOnClickListener(v -> {
             if (running) pause();
             else start();

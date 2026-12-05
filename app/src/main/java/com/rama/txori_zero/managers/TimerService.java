@@ -14,18 +14,11 @@ import android.os.SystemClock;
 import com.rama.txori_zero.R;
 import com.rama.txori_zero.activities.Main;
 
-/**
- * Foreground service that shows an ongoing notification while the stopwatch or the timer is running.
- * Its only job is to keep the process alive so the clocks keep running with the screen off or the app in the
- * background. The pages own the real state and report it through {@link #setStopwatch} / {@link #setTimer}.
- */
 public class TimerService extends Service {
     private static final String CHANNEL_ID = "running_clock";
     private static final int NOTIFICATION_ID = 1;
 
-    /** elapsedRealtime() at which the stopwatch started counting, or -1 when not running. */
     private static long stopwatchStart = -1;
-    /** elapsedRealtime() at which the timer reaches zero, or -1 when not running. */
     private static long timerEnd = -1;
 
     public static void setStopwatch(Context context, boolean running, long elapsedMs) {

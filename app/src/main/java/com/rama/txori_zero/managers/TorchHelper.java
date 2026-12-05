@@ -6,7 +6,6 @@ import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraManager;
 import android.os.Handler;
 
-/** Blinks the rear torch. Needs API 23+ (setTorchMode), where no camera permission is required. */
 @TargetApi(23)
 final class TorchHelper {
     private static final int BLINKS = 3;
@@ -44,8 +43,6 @@ final class TorchHelper {
     private static void setTorch(CameraManager manager, String cameraId, boolean on) {
         try {
             manager.setTorchMode(cameraId, on);
-        } catch (Exception ignored) {
-            // torch can be busy (used by another app)
-        }
+        } catch (Exception ignored) {}
     }
 }

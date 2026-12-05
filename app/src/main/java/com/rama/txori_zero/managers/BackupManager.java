@@ -24,13 +24,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
 
-/**
- * Exports and restores lists and settings as one JSON file (schema 1, same shape as Txori).
- * Sessions and steps travel by value, never by primary key, and are recreated through the
- * same helpers the UI uses. The file is validated before anything is deleted and the restore
- * runs in a single transaction, so a bad file can never half-wipe the database.
- * The file picker (Storage Access Framework) needs API 19, the caller hides the buttons below that.
- */
 public final class BackupManager {
     private static final String APP_ID = "txori_zero";
     private static final String LEGACY_APP_ID = "txori";
@@ -40,7 +33,6 @@ public final class BackupManager {
     private BackupManager() {
     }
 
-    /** Failure with a message that is safe to show in a toast. */
     public static final class BackupException extends Exception {
         public BackupException(String message) {
             super(message);
@@ -180,9 +172,7 @@ public final class BackupManager {
         if (closeable == null) return;
         try {
             closeable.close();
-        } catch (IOException ignored) {
-            // nothing useful to do
-        }
+        } catch (IOException ignored) {}
     }
 
     private static String now() {

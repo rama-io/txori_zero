@@ -39,7 +39,6 @@ public final class Themes {
     private Themes() {
     }
 
-    /** A base color scheme. Catppuccin flavors carry the 14 accents, the mono ones are a single fixed palette. */
     public static final class Flavor {
         public final String id;
         public final String label;
@@ -117,8 +116,6 @@ public final class Themes {
                 continue;
             }
             for (int i = 0; i < ACCENT_IDS.length; i++) {
-                // The semantic colors are nudged by one blue step so they never equal an accent,
-                // ThemeManager maps colors by value and two roles sharing a value would clash.
                 Palette p = new Palette(key(flavor.id, ACCENT_IDS[i]), flavor.label + " " + ACCENT_LABELS[i],
                         flavor.text, flavor.base, flavor.surface0, flavor.surface1, flavor.disabled, flavor.border,
                         flavor.accents[i],

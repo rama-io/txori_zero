@@ -16,7 +16,6 @@ public class WdNavbar extends LinearLayout {
     public static final int TIMER = 1;
     public static final int HOME = 2;
     public static final int ROULETTE = 3;
-    /** Always the last tab, it is not part of the reorderable tab order. */
     public static final int SETTINGS = 4;
 
     public interface OnNavigateListener {
@@ -40,12 +39,11 @@ public class WdNavbar extends LinearLayout {
         buttons[TIMER] = findViewById(R.id.nav_timer);
         buttons[ROULETTE] = findViewById(R.id.nav_roulette);
         buttons[SETTINGS] = findViewById(R.id.nav_settings);
-        icons[HOME] = (ImageView) findViewById(R.id.nav_home_icon);
-        icons[STOPWATCH] = (ImageView) findViewById(R.id.nav_stopwatch_icon);
-        icons[TIMER] = (ImageView) findViewById(R.id.nav_timer_icon);
-        icons[ROULETTE] = (ImageView) findViewById(R.id.nav_roulette_icon);
-        icons[SETTINGS] = (ImageView) findViewById(R.id.nav_settings_icon);
-        // The layout alternates button, separator, button, ...
+        icons[HOME] = findViewById(R.id.nav_home_icon);
+        icons[STOPWATCH] = findViewById(R.id.nav_stopwatch_icon);
+        icons[TIMER] = findViewById(R.id.nav_timer_icon);
+        icons[ROULETTE] = findViewById(R.id.nav_roulette_icon);
+        icons[SETTINGS] = findViewById(R.id.nav_settings_icon);
         for (int i = 0; i < separators.length; i++) {
             separators[i] = getChildAt(i * 2 + 1);
         }
@@ -57,7 +55,6 @@ public class WdNavbar extends LinearLayout {
         }
     }
 
-    /** Lays the buttons out in the given order of page ids, followed by the fixed settings button. */
     public void setOrder(int[] order) {
         removeAllViews();
         for (int i = 0; i < order.length; i++) {
@@ -71,7 +68,6 @@ public class WdNavbar extends LinearLayout {
         this.listener = listener;
     }
 
-    /** The active page gets the accent background and an inverted icon. Call after the theme was applied. */
     public void setActive(int page, Themes.Palette palette) {
         for (int i = 0; i < buttons.length; i++) {
             boolean active = i == page;

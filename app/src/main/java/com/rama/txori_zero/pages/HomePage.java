@@ -19,7 +19,6 @@ import com.rama.txori_zero.objects.SessionItem;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The lists screen: pick a session, run its tasks one after another, or edit lists. */
 public class HomePage implements Page, WorkoutManager.Listener, SessionAdapter.Listener {
     private final Main host;
     private final View root;
@@ -44,17 +43,17 @@ public class HomePage implements Page, WorkoutManager.Listener, SessionAdapter.L
     public HomePage(Main host, View root, DatabaseHelper helper, SQLiteDatabase db) {
         this.host = host;
         this.root = root;
-        listView = (ListView) root.findViewById(R.id.task_list);
-        taskName = (TextView) root.findViewById(R.id.current_task_name);
-        timer = (TextView) root.findViewById(R.id.current_task_timer);
-        nextTask = (TextView) root.findViewById(R.id.next_task_name);
+        listView = root.findViewById(R.id.task_list);
+        taskName = root.findViewById(R.id.current_task_name);
+        timer = root.findViewById(R.id.current_task_timer);
+        nextTask = root.findViewById(R.id.next_task_name);
         controllers = root.findViewById(R.id.controllers);
         timeContainer = root.findViewById(R.id.time_container);
         addGroupButton = root.findViewById(R.id.add_group_button);
-        playPauseIcon = (ImageView) root.findViewById(R.id.play_pause_icon);
+        playPauseIcon = root.findViewById(R.id.play_pause_icon);
         activeHeader = root.findViewById(R.id.active_group_header);
-        activeLabel = (TextView) root.findViewById(R.id.active_group_label);
-        activePlayPauseIcon = (ImageView) root.findViewById(R.id.active_play_pause_icon);
+        activeLabel = root.findViewById(R.id.active_group_label);
+        activePlayPauseIcon = root.findViewById(R.id.active_play_pause_icon);
 
         workout = new WorkoutManager(this, () -> NotifyManager.tick(host), () -> NotifyManager.finish(host, host.flashAction()));
         workout.items = items;
@@ -74,8 +73,6 @@ public class HomePage implements Page, WorkoutManager.Listener, SessionAdapter.L
     public void refreshTheme() {
         adapter.notifyDataSetChanged();
     }
-
-    // Page
 
     @Override
     public void onShow() {
@@ -117,8 +114,6 @@ public class HomePage implements Page, WorkoutManager.Listener, SessionAdapter.L
         workout.release();
     }
 
-    // SessionAdapter.Listener
-
     @Override
     public void onStartGroup(long sessionId, int rawIndex) {
         workout.startGroup(sessionId, rawIndex);
@@ -133,8 +128,6 @@ public class HomePage implements Page, WorkoutManager.Listener, SessionAdapter.L
     public void onItemsChanged() {
         host.refreshTheme();
     }
-
-    // WorkoutManager.Listener
 
     @Override
     public void onTaskStarted(int index, String label, long remainingMs) {
@@ -209,8 +202,6 @@ public class HomePage implements Page, WorkoutManager.Listener, SessionAdapter.L
         idle(sessionId);
         syncTopBar();
     }
-
-    // Helpers
 
     private void idle(long sessionId) {
         timer.setText(R.string.clock_zero);

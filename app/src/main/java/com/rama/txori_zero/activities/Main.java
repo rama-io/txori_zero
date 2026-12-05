@@ -81,11 +81,9 @@ public class Main extends BaseActivity {
 
         int[] order = PrefsManager.getInstance(this).getTabOrder();
         navbar.setOrder(order);
-        // The first tab is the landing page.
         currentPage = savedInstanceState != null ? savedInstanceState.getInt(KEY_PAGE, order[0]) : order[0];
         navigateTo(currentPage);
 
-        // Android 13+ needs a runtime grant for the ongoing timer notification.
         if (Build.VERSION.SDK_INT >= 33 && savedInstanceState == null
                 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
@@ -136,7 +134,6 @@ public class Main extends BaseActivity {
         refreshTheme();
     }
 
-    /** Re-applies zoom, theme and the navbar highlight. */
     public void refreshTheme() {
         ZoomManager.apply(this, root);
         ThemeManager.applyTheme(this, root);
@@ -144,7 +141,6 @@ public class Main extends BaseActivity {
         home.refreshTheme();
     }
 
-    /** Re-lays the navbar out after the tab order changed in settings. */
     public void refreshTabOrder() {
         navbar.setOrder(PrefsManager.getInstance(this).getTabOrder());
         refreshTheme();
@@ -155,7 +151,6 @@ public class Main extends BaseActivity {
         closeButton.setVisibility(close ? View.VISIBLE : View.GONE);
     }
 
-    /** What the notification manager runs for the "flash screen" setting. */
     public Runnable flashAction() {
         return () -> {
             handler.removeCallbacks(hideFlash);

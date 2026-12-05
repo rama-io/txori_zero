@@ -1,9 +1,5 @@
 package com.rama.txori_zero.objects;
 
-/**
- * One row of the home list: either a session header (task == null)
- * or a task row that belongs to a session.
- */
 public final class SessionItem {
     public final long sessionId;
     public final Task task;

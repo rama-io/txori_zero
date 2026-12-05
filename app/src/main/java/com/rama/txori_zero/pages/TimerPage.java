@@ -53,11 +53,11 @@ public class TimerPage implements Page {
     public TimerPage(Main host, View root) {
         this.host = host;
         prefs = PrefsManager.getInstance(host);
-        timerButton = (Button) root.findViewById(R.id.timer_button);
+        timerButton = root.findViewById(R.id.timer_button);
         editView = root.findViewById(R.id.timer_edit_view);
-        input = (EditText) root.findViewById(R.id.timer_input);
-        saveButton = (Button) root.findViewById(R.id.timer_save);
-        resetButton = (Button) root.findViewById(R.id.timer_reset);
+        input = root.findViewById(R.id.timer_input);
+        saveButton = root.findViewById(R.id.timer_save);
+        resetButton = root.findViewById(R.id.timer_reset);
 
         String saved = Hms.normalize(prefs.getAppTimer());
         initialMs = Hms.toMs(saved);

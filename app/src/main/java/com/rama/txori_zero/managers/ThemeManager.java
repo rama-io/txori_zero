@@ -66,7 +66,6 @@ public final class ThemeManager {
         applyRecursively(root, palette, colorMapFor(context, palette));
     }
 
-    /** Recolors a view tree without touching the system bars. Cheap enough to call for every list row. */
     public static void applyViews(Context context, View root) {
         Themes.Palette palette = currentPalette(context);
         applyRecursively(root, palette, colorMapFor(context, palette));

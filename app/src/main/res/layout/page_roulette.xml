@@ -16,12 +16,6 @@
 
         <LinearLayout style="@style/VerticalList">
 
-<!--            <TextView-->
-<!--                style="@style/H3"-->
-<!--                android:text="@string/header_timer" />-->
-
-<!--            <View style="@style/SeparatorListVertical" />-->
-
             <com.rama.txori_zero.widgets.WdTextbox
                 android:id="@+id/roulette_timer"
                 android:layout_width="match_parent"
@@ -30,31 +24,6 @@
                 app:inputKind="number"
                 app:label="@string/header_timer"
                 app:maxChars="6" />
-
-<!--            <LinearLayout style="@style/HorizontalList_BG2">-->
-
-<!--                <EditText-->
-<!--                    android:id="@+id/roulette_timer_input"-->
-<!--                    style="@style/EditText"-->
-<!--                    android:layout_width="0dp"-->
-<!--                    android:layout_weight="1"-->
-<!--                    android:digits="0123456789"-->
-<!--                    android:hint="@string/hint_timer"-->
-<!--                    android:inputType="number"-->
-<!--                    android:maxLength="6" />-->
-
-<!--                <FrameLayout-->
-<!--                    android:id="@+id/roulette_timer_save"-->
-<!--                    android:layout_width="wrap_content"-->
-<!--                    android:layout_height="wrap_content"-->
-<!--                    android:padding="12sp">-->
-
-<!--                    <ImageView-->
-<!--                        style="@style/Icon24"-->
-<!--                        android:contentDescription="@string/alt_save"-->
-<!--                        android:src="@drawable/px_disk" />-->
-<!--                </FrameLayout>-->
-<!--            </LinearLayout>-->
 
             <View style="@style/SeparatorListVertical" />
 

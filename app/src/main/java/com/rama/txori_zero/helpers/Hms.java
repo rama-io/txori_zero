@@ -1,6 +1,5 @@
 package com.rama.txori_zero.helpers;
 
-/** HHMMSS helpers. Durations are stored as a six digit string, e.g. "000130". */
 public final class Hms {
     private Hms() {
     }
@@ -20,7 +19,6 @@ public final class Hms {
         return sb.toString();
     }
 
-    /** Keeps the last six digits, left padded with zeros. */
     public static String normalize(String raw) {
         String d = digits(raw);
         if (d.length() > 6) d = d.substring(d.length() - 6);
@@ -40,7 +38,6 @@ public final class Hms {
         return toSeconds(raw) * 1000L;
     }
 
-    /** "000130" to "00:01:30". */
     public static String display(String raw) {
         String d = normalize(raw);
         return d.substring(0, 2) + ":" + d.substring(2, 4) + ":" + d.substring(4, 6);
@@ -55,7 +52,6 @@ public final class Hms {
         return clock(ms / 1000);
     }
 
-    /** Stopwatch style: 5.3 / 1:05.3 / 1:01:05.3 */
     public static String stopwatch(long ms) {
         long total = ms / 1000;
         long h = total / 3600;
